@@ -8,7 +8,8 @@
     tables (*_01_*, 47,520 rows each) are fetched only when FETCH_SPEED_CLASS = True.
 Raw files go to Data/raw/noaa_services/ (snapshots are never overwritten; the others are re-fetched only if missing or FORCE).
 Verification mode (RW_VERIFY=1) downloads nothing into Data/raw: it reads the files already there (latest DMA snapshot) and
-fails if one is missing."""
+fails if one is missing. One exception: a metrics season NOAA added after the last real run (later than every season in the
+processed table) is not a fault; it is recorded as INFO "new data available" and left out. To get it: rw.sh --steps s01c."""
 PIPE = globals().get('PIPE') or __import__('os').environ.get('RW_PIPE', '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/pipeline')   # run_all passes PIPE (PIPE-14)
 exec(open(PIPE + '/rw_common.py').read())
 import datetime
@@ -40,22 +41,40 @@ n['aerial_lines'] = fetch(B + 'North_Atlantic_Right_Whale_Aerial_Survey/FeatureS
 n['aerial_strata'] = fetch(B + 'North_Atlantic_Right_Whale_Aerial_Survey/FeatureServer/1', D + 'nefsc_aerial_survey_strata.geojson')
 M = B + 'North_Atlantic_Right_Whale_Active_Speed_Zone_Vessel_Traffic_Metrics_Hosted_View/FeatureServer'
 svc = json.loads(curl(M + '?f=json'))
-rows, rows01 = [], []
+rows, rows01, new = [], [], []
+SIZE_CSV = 'speedzones/noaa_speedzone_transits_by_size_2008_2026.csv'
+# seasons already in the project (the real processed table, also in verification mode): a later one is new at NOAA, while a
+# missing raw file for one of these is a fault and still stops the step
+have = max((r['season_nov_oct'] for r in csv.DictReader(open(PROC_REAL + '/' + SIZE_CSV))), default='') if VERIFY else ''
+
+
+def is_new(name, season):
+    """Verification mode only: a season NOAA published after the last real run, with no raw file yet."""
+    if not (VERIFY and have and season > have) or os.path.exists(D + f'speedzone_metrics/{name}.geojson'): return False
+    new.append(name); return True
+
+
 for l in svc.get('layers', []):
     name = l['name']; season = name[-9:]                      # e.g. 2024_2025 (November to October)
     if '_02_' in name:
+        if is_new(name, season): continue
         out = D + f'speedzone_metrics/{name}.geojson'
         fetch(f'{M}/{l["id"]}', out)
         for f in json.load(open(out))['features']:
             p = f['properties']; rows.append([season, p['month'], p['zone_name'], p['vessel_size_class'], p['transit_count'], p['dist_nm'], p['op_hrs']])
     elif '_01_' in name and FETCH_SPEED_CLASS:
+        if is_new(name, season): continue
         out = D + f'speedzone_metrics/{name}.geojson'
         fetch(f'{M}/{l["id"]}', out)
         for f in json.load(open(out))['features']:
             p = f['properties']; rows01.append([season, p['month'], p['zone_name'], p['vessel_type'], p['vessel_size_class'], p['sog_class'], p['sog_class_dist_nm']])
-write_csv(PROC + '/speedzones/noaa_speedzone_transits_by_size_2008_2026.csv',
+write_csv(PROC + '/' + SIZE_CSV,
           ['season_nov_oct', 'month', 'zone_name', 'vessel_size_class', 'transit_count', 'dist_nm', 'op_hrs'], rows)
 if rows01:
     write_csv(PROC + '/speedzones/noaa_speedzone_distance_by_speed_class_2008_2026.csv',
               ['season_nov_oct', 'month', 'zone_name', 'vessel_type', 'vessel_size_class', 'sog_class', 'sog_class_dist_nm'], rows01)
 log('NOAA services:', n, 'speed-zone metric rows', len(rows), 'speed-class rows', len(rows01))
+if new:
+    log('NEW DATA AVAILABLE (not a fault):', ', '.join(new), f'; the project has seasons to {have}. To get it: rw.sh --steps s01c')
+    with open(PROJ + '/Data/_verify/verification_results.csv', 'a', newline='') as fh:
+        csv.writer(fh).writerows([[time.strftime('%Y-%m-%d %H:%M'), 's01c', 'new data available at NOAA', 'INFO', f'{name}; the project has seasons to {have}'] for name in new])

@@ -72,7 +72,7 @@ The first-pass steps were originally run interactively. They are now scripts, an
 | s19_uncertainty_ranges.py | Bounds on monthly whales and risk from Duke SE and percentiles | uncertainty/ |
 | s20_temperature_trend.py | GLORYS water-year means, trend, recent change, regional series | temperature/*trend*, *recent_change* |
 | s21_emolt_check.py | GLORYS vs eMOLT bottom sensors | temperature/emolt_vs_glorys_*.csv |
-| s01c_noaa_services.py | NOAA OPR layers: proposed seasonal speed zones (2022), current DMA/Slow Zone snapshot, NEFSC aerial survey design, speed-zone vessel metrics 2008-2026 | Data/raw/noaa_services/, speedzones/noaa_speedzone_*.csv |
+| s01c_noaa_services.py | NOAA OPR layers: proposed seasonal speed zones (2022), current DMA/Slow Zone snapshot, NEFSC aerial survey design, speed-zone vessel metrics 2008-2026 (`--verify` reports a newer season at NOAA as "new data available") | Data/raw/noaa_services/, speedzones/noaa_speedzone_*.csv |
 | s07c_dfo_ais_raster.py | DFO monthly vessel-density GeoTIFFs averaged to 5 km (replaces point sampling) | dfo_ais/ |
 | s18b_risk_monthly_traffic.py | Relative risk with monthly traffic (monthly share of AIS track segments) | risk_monthly_traffic/ |
 | s30_load_postgis.py ... s33_project_postgis.py | PostGIS load, COGs, analysis views, PostGIS copy of the project (see DATABASE.md). `run_all` adds s32, s34 and s35 whenever s30 runs | database `rightwhale`, Data/cogs/, RightWhaleMap_postgis.qgz |
