@@ -136,6 +136,7 @@ Good places to start: [methods and limits](Documents/METHODS.md), [area analysis
 
 Built on public data from the Duke University Marine Geospatial Ecology Lab, NOAA, BOEM, Fisheries and Oceans Canada, Transport Canada, OBIS and its data providers, iNaturalist observers, GEBCO, the Copernicus Marine Service, and Natural Earth. Every source, with its license and required credit, is listed in [DATA_SOURCES.md](Documents/DATA_SOURCES.md) and on the map's [About tab](https://rightwhale.conklingeospatial.com/?tab=about).
 
+- **Code:** [MIT License](LICENSE). It covers the code in `Scripts/`, `infra/`, and `sql/`. It does not cover the data, the map fonts (Noto Sans and Open Sans, under their own open licenses), the logo, or the photo.
 - **Derived data:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit "North Atlantic Right Whale Exposure Explorer, Conklin Geospatial".
 - **Habitat suitability (SDM) layers:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 - **Sightings and source data:** each keeps its own license.
