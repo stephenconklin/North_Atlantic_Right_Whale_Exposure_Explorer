@@ -70,7 +70,9 @@ with section('A9'):
     check('A9', 'POST bundle for a drawn shape (with DATA_LINKS.txt and clipped COGs)', st == 200 and zipfile.ZipFile(io.BytesIO(b)).testzip() is None
           and 'DATA_LINKS.txt' in zn and sum(n.startswith('cogs/') for n in zn) > 100, f'{st}, {len(b)} bytes, {len(zn)} files')
 with section('A10'):
-    s, h, b = get('/report?area=port:boston', raw=True); check('A10', '/report page served', s == 200 and b'area_render.js' in b, f'{s}, {len(b)} bytes')
+    s, h, b = get('/report?area=port:boston', raw=True); leg = b.split(b'<div class="maplegend">')[-1].split(b'</div>')[0]
+    check('A10', '/report page served; its map legend is SVG, not CSS backgrounds (which a PDF leaves out)', s == 200 and b'area_render.js' in b
+          and leg.count(b'<svg') == 4 and b'background' not in leg and b'<span style="background' not in get('/static/report.js', raw=True)[2], f'{s}, {len(b)} bytes, {leg.count(b"<svg")} symbols')
 with section('A11'):
     same = get('/api/area?id=sma:cape-cod-bay'); st, fresh, _ = post('/api/area', {'geometry': same['geometry']})
     d = max(abs((a['expected'] or 0) - (b['expected'] or 0)) / max(b['expected'] or 1e-9, 1e-9) for a, b in zip(same['whales']['monthly'], fresh['whales']['monthly']) if (b['expected'] or 0) > 1)

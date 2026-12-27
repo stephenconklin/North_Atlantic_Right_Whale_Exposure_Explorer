@@ -48,10 +48,10 @@ function drawMap(res, h, src) {
       vec('ship', 'shipping_regs_enc', 'line', { 'line-color': '#6d4c41', 'line-width': 1.1 },
           { filter: ['in', ['get', 'themelayer'], ['literal', ['Traffic Separation Schemes', 'Traffic Separation Schemes/Traffic Lanes',
                      'Precautionary Areas', 'Recommended Routes', 'Shipping Fairways Lanes and Zones']]] });
-      document.querySelector('.maplegend').insertAdjacentHTML('beforeend', ' <span style="background:#6d4c41"></span>Traffic lanes, separation zones, precautionary areas');
+      document.querySelector('.maplegend').insertAdjacentHTML('beforeend', '<span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#6d4c41" stroke-width="2"/></svg>Traffic lanes, separation zones, precautionary areas</span>');
     } else if (res.area.kind === 'tss') {
       vec('tssc', 'boston_tss_corridors', 'line', { 'line-color': '#00695c', 'line-width': 1.2, 'line-dasharray': [2, 1] });
-      document.querySelector('.maplegend').insertAdjacentHTML('beforeend', ' <span style="background:#00695c"></span>Boston TSS corridors (pre-2007 and current)');
+      document.querySelector('.maplegend').insertAdjacentHTML('beforeend', '<span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#00695c" stroke-width="2" stroke-dasharray="4 2"/></svg>Boston TSS corridors (pre-2007 and current)</span>');
     }
     map.addSource('lp', { type: 'vector', tiles: tiles('label_places'), maxzoom: StaticTiles.maxzoom('label_places', 12), attribution: A('tile', 'label_places') });
     map.addLayer({ id: 'lp', type: 'symbol', source: 'lp', 'source-layer': 'label_places', filter: ['!=', ['get', 'map_scale'], 'action'],

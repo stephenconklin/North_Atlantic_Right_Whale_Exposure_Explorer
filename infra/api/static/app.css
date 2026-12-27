@@ -336,7 +336,8 @@ body.collapsed aside { visibility:hidden; border:0; }
   .maplibregl-canvas { width:auto !important; height:auto !important; max-width:100%; max-height:165mm; display:block; }
   #legendcard { max-height:none; overflow:visible; width:250px; }
   #legendcard.collapsed #lc-body { display:block; }
-  #legendcard, #monthbadge { box-shadow:none; }
+  #legendcard, #monthbadge { box-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }   /* else the color scale prints empty */
+  .maplibregl-ctrl-attrib-button { display:none !important; }          /* MapLibre hides it on screen only: a stray triangle in print */
   #legendcard { bottom:12px; }
 }
 

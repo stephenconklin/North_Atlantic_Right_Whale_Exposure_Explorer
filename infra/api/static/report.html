@@ -27,8 +27,8 @@
   .rep-head p { margin: 0; color: var(--muted); font-size: 12px; }
   #map { width: 100%; height: 3.9in; border: 1px solid var(--line); margin: 8px 0 2px; }
   .maplegend { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .maplegend span { display:inline-block; width:16px; height:3px; vertical-align:middle; margin: 0 4px 0 12px; }
-  .maplegend span:first-child { margin-left: 0; }
+  .maplegend .k { display:inline-block; white-space:nowrap; margin-right:14px; }
+  .maplegend svg { width:24px; height:8px; vertical-align:middle; margin-right:5px; }
   .ar-head { display: none; }                                   /* the report header replaces it */
   .ar-section { margin: 14px 0 6px; }
   .ar-section h3 { font-size: 15px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 3px; margin: 0 0 4px; }
@@ -46,6 +46,7 @@
   .ar-sources td { overflow-wrap: anywhere; font-size: 10.5px; }    /* long credits and URLs wrap inside the page */
   .ar-sources td:first-child { width: 28%; } .ar-sources td:nth-child(2) { width: 24%; }
   #map .maplibregl-ctrl-attrib { font-size: 9px; }
+  #map .maplibregl-ctrl-attrib-button { display: none; }            /* MapLibre hides it on screen only; in print it was a stray triangle */
   .ar-downloads td { font-size: 10.5px; }                          /* Data downloads (workstream R) */
   .ar-downloads td:nth-child(4), .ar-downloads td:nth-child(5) { width: 22%; }
   .ar-downloads a.dl, .ar-downloads a.stac { white-space: nowrap; }
@@ -58,6 +59,10 @@
     .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
     .ar-chart, .ar-table, .ar-summary, #map { break-inside: avoid; }
     .ar-section h3 { break-after: avoid; }
+    /* the map picture was drawn for the width on screen: scale it to the paper's width, whatever the paper and margins */
+    #map { height: auto; }
+    #map .maplibregl-canvas-container, #map .maplibregl-canvas { position: static !important; }
+    #map .maplibregl-canvas { display: block; width: 100% !important; height: auto !important; }
     a { color: inherit; text-decoration: none; }
     /* Data downloads: the full address after each COG link, one per line, so the PDF carries working URLs (the CSP is
        unchanged: this is CSS, not script). STAC items are not printed one by one: the section names the catalog's address. */
@@ -92,7 +97,13 @@
     <p id="r-meta"></p>
   </div>
   <div id="map"></div>
-  <div class="maplegend"><span style="background:#00e5ff;box-shadow:0 0 0 1.5px #00363f"></span>Area analyzed <span style="background:#c62828"></span>Critical habitat <span style="background:#1565c0"></span>U.S. Seasonal Management Area <span style="background:#2e7d32"></span>BOEM wind lease</div>
+  <!-- symbols are SVG lines drawn like the map's (report.js), not CSS backgrounds: browsers leave backgrounds out of a PDF -->
+  <div class="maplegend">
+    <span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#00363f" stroke-width="7"/><path d="M0 4H24" stroke="#00e5ff" stroke-width="4"/></svg>Area analyzed</span>
+    <span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#c62828" stroke-width="2" stroke-dasharray="5 3"/></svg>Critical habitat</span>
+    <span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#1565c0" stroke-width="2"/></svg>U.S. Seasonal Management Area</span>
+    <span class="k"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M0 4H24" stroke="#2e7d32" stroke-width="2"/></svg>BOEM wind lease</span>
+  </div>
   <p id="msg"></p>
   <div id="results"></div>
   <footer>
