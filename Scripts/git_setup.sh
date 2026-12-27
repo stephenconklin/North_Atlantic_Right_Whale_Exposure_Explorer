@@ -15,5 +15,5 @@ git count-objects -vH 2>/dev/null | grep size-pack || true
 git commit -q -m "RightWhale: scripted pipeline (s00-s13), verification, docs, QGIS project and styles"
 echo
 echo "Committed. Now create the empty private repo on GitHub, then run:"
-echo "  git remote add origin https://github.com/stephenconklin/rightwhale.git"
+echo "  git remote add origin https://github.com/stephenconklin/North_Atlantic_Right_Whale_Exposure_Explorer.git"
 echo "  git push -u origin main"

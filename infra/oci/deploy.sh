@@ -36,7 +36,7 @@ set -euo pipefail
 
 HOST=${RW_HOST:-ubuntu@129.159.176.123}
 SITE=${RW_SITE:-rightwhale.conklingeospatial.com}
-GH_REPO=stephenconklin/rightwhale
+GH_REPO=stephenconklin/North_Atlantic_Right_Whale_Exposure_Explorer
 BRANCH=main
 SRV=/srv/rightwhale
 APP=$SRV/app

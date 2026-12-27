@@ -8,7 +8,7 @@ Updated 2026-12-27. Phases 0–5 are done; the work now turns from building to p
 - **Hosting:** Oracle Cloud Always Free Arm VM `rightwhale` (us-ashburn-1, 2 OCPU / 12 GB, Ubuntu 24.04 arm64, reserved IP 129.159.176.123, 150 GB data volume at /srv/rightwhale), built 2026-12-07; dashboard deployed there the same day at https://rightwhale.conklingeospatial.com/ by `infra/oci/deploy.sh` (also the update script); rebuild scripts in `infra/oci/`; details in HOSTING_OCI.md.
 - **Data stores:** PostGIS for vectors, observations, results and the 5 km grid; rasters as COGs on disk, cataloged; raw downloads kept as received. The pipeline writes files first, then loads PostGIS.
 - **Versioning:** every data version is in `Scripts/pipeline/rw_config.py`; grid values keep every vintage.
-- **Code:** public GitHub repo (stephenconklin/rightwhale; Steve's decision, 2026-12-27), signed commits; data stays out of git.
+- **Code:** public GitHub repo (stephenconklin/North_Atlantic_Right_Whale_Exposure_Explorer, renamed from rightwhale and public by Steve's decision, 2026-12-27), signed commits; data stays out of git.
 
 ## Done
 | Phase | What | Where |
