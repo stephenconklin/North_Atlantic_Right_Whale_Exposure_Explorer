@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
-The North Atlantic Right Whale Exposure Explorer: a scripted GIS analysis pipeline (QGIS/GDAL Python) that feeds a PostGIS database and COGs, and a web dashboard (MapLibre + FastAPI + Martin + TiTiler + Caddy) that is live at https://rightwhale.conklingeospatial.com (Oracle Cloud Arm VM). It is a portfolio project for a NOAA Fisheries GIS job, not a regulatory product.
+The North Atlantic Right Whale Exposure Explorer: a scripted GIS analysis pipeline (QGIS/GDAL Python) that feeds a PostGIS database and COGs, and a web dashboard (MapLibre + FastAPI + Martin + TiTiler + Caddy) that is live at https://rightwhale.conklingeospatial.com (Oracle Cloud Arm VM). It is a portfolio project, not a regulatory product.
 
 Start from `Documents/README.md` (layout, every pipeline step, run order) and `Documents/ROADMAP.md` (what is done and what is next). The topic documents are the specs: `DATABASE.md`, `DASHBOARD.md`, `AREA_ANALYSIS.md`, `HOSTING_OCI.md`, `CLOUD_NATIVE_PLAN.md`, `METHODS.md`, `SDM.md`. Problems found and fixed go in `QA_LOG.md`; each day's work in `WORKLOG_<date>.md` (a table row per step: time, request, result).
 

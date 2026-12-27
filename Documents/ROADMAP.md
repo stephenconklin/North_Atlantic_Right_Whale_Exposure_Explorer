@@ -3,7 +3,7 @@
 Updated 2026-12-27. Phases 0–5 are done; the work now turns from building to presenting. The detailed plans for the finished phases are in git history (this file before 2026-12-06).
 
 ## Decisions (standing)
-- **Purpose:** a practice analysis for a job presentation and portfolio; not a regulatory product. **Presentation date:** not yet set.
+- **Purpose:** a practice analysis for a presentation and portfolio; not a regulatory product. **Presentation date:** not yet set.
 - **Dashboard:** live stack (PostGIS + Martin + TiTiler + FastAPI + Caddy) in one Docker Compose file; runs on the Mac (OrbStack), can move unchanged to Jetstream2 or a small server.
 - **Hosting:** Oracle Cloud Always Free Arm VM `rightwhale` (us-ashburn-1, 2 OCPU / 12 GB, Ubuntu 24.04 arm64, reserved IP 129.159.176.123, 150 GB data volume at /srv/rightwhale), built 2026-12-07; dashboard deployed there the same day at https://rightwhale.conklingeospatial.com/ by `infra/oci/deploy.sh` (also the update script); rebuild scripts in `infra/oci/`; details in HOSTING_OCI.md.
 - **Data stores:** PostGIS for vectors, observations, results and the 5 km grid; rasters as COGs on disk, cataloged; raw downloads kept as received. The pipeline writes files first, then loads PostGIS.
@@ -36,7 +36,7 @@ Updated 2026-12-27. Phases 0–5 are done; the work now turns from building to p
 
 5. **Dashboard redesign** (plan: the claude.ai doc "Exposure Explorer: design audit and plan"; preview on the design canvas). **Phase 1 done 2026-12-07** (design tokens and type scale, focus rings and ARIA tabs, 32 px rows and segmented controls, phone bottom sheet), **phase 2** (map key card, overlay presets with Essentials as the start view, cartography, color-vision-safe month colors) and **phase 3** (logo from Steve's whale mark, header with "Data as of", chart theme, report tables, loading states and friendly errors, favicon and link preview, map print) the same evening; DASHBOARD.md. **Redesign done and live** (deployed 2026-12-07, with the cell popup: a chart and table for a clicked cell, and "Analyze this 5 km cell").
 
-Decisions needed from Steve: presentation date and audience (hiring panel, technical GIS staff, general).
+Decisions needed from Steve: presentation date and audience (technical GIS staff, general).
 
 ### 7. Analysis upgrades (as time or data allow)
 - **Traffic from the 100 m AIS grid** for areas, removing the narrow-area understatement (bigger database, or reading the raster on the fly).

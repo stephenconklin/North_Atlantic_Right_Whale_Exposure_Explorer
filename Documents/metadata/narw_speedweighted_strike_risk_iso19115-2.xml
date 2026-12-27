@@ -159,7 +159,7 @@
             </gmd:CI_ResponsibleParty>
           </gmd:citedResponsibleParty>
           <gmd:otherCitationDetails>
-            <gco:CharacterString>Practice analysis prepared for a job presentation (GIS support, NOAA Fisheries Office of Protected Resources). Not an official NOAA or DFO product.</gco:CharacterString>
+            <gco:CharacterString>Independent practice analysis for a portfolio. Not an official NOAA or DFO product.</gco:CharacterString>
           </gmd:otherCitationDetails>
         </gmd:CI_Citation>
       </gmd:citation>

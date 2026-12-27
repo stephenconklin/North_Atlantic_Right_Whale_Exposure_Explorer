@@ -138,8 +138,7 @@ cs(c, 'gmd:title', 'North Atlantic right whale relative vessel-strike risk index
 cs(c, 'gmd:alternateTitle', 'NARW speed-weighted strike risk (North Atlantic Right Whale Exposure Explorer, product P14)')
 date(c, TODAY, 'creation')
 party(c, 'gmd:citedResponsibleParty', 'Stephen Conklin', 'Conklin Geospatial', 'originator', url='https://conklingeospatial.com')
-cs(c, 'gmd:otherCitationDetails', 'Practice analysis prepared for a job presentation (GIS support, NOAA Fisheries Office of '
-                                  'Protected Resources). Not an official NOAA or DFO product.')
+cs(c, 'gmd:otherCitationDetails', 'Independent practice analysis for a portfolio. Not an official NOAA or DFO product.')
 abstract = (
     'Monthly and annual relative index of the risk that a vessel strike on a North Atlantic right whale (Eubalaena glacialis) '
     f'is lethal, on the 5 km grid of the Duke University Marine Geospatial Ecology Lab right whale density model (v{DUKE_VERSION}). '

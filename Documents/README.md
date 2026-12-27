@@ -1,13 +1,12 @@
 # North Atlantic Right Whale Exposure Explorer (RightWhale project)
 
-Practice project for the P023 application (Ocean Associates, GIS Support for NOAA Fisheries Office of Protected Resources).
-Plan source: "P023 Skills Sidecar" doc, section "Practice project and interview language".
+Independent practice and portfolio project by Conklin Geospatial. Not a regulatory product.
 
 ## Goal
 Estimate North Atlantic right whale (NARW) exposure to vessel strike risk inside a mock action area from Massachusetts Bay to the Southern New England wind lease area (the region holding 55-71% of modeled NARW Jan-May), set within a range-wide map of the full Duke model extent (U.S. Atlantic, Florida to the Gulf of Maine), using the same public products OPR analysts use, and produce ESA-style figures, a web viewer, metadata and a QA log.
 
-## Deliverables (each maps to a skills-matrix gap)
-| # | Deliverable | Skill gap it closes | Status |
+## Deliverables (and the skill each one practices)
+| # | Deliverable | Skill | Status |
 |---|---|---|---|
 | 1 | Project database (GeoPackage/PostGIS) with data dictionary and inventory | Marine species data, data integration | Done: GeoPackage (rightwhale.gpkg) and PostGIS database `rightwhale` (DATABASE.md); inventory in DATA_SOURCES.md; update checker s01b_check_data_updates |
 | 2 | Georeferenced historical chart + digitized feature, RMS logged | Analog-to-digital conversion | Done: chart 13267 (Dec 2004), RMS 2.65 m (scripted, s04; first pass 2.83 m); pre-2007 Boston TSS digitized |
