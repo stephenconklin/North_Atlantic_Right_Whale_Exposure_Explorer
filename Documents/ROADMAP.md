@@ -14,7 +14,7 @@ Updated 2026-12-27. Phases 0–5 are done; the work now turns from building to p
 | Phase | What | Where |
 |---|---|---|
 | 0 Foundations | versions file, headless runner (`rw.sh`), git, promotion of the scripted outputs, all steps in the pipeline | README, VERIFICATION.md |
-| 1 Data gaps | G1 researched, G2 closed (DFO rasters), G7 monthly traffic, G13 DMA snapshots, and the Slow Zones in effect now on the dashboard (2026-12-27, built and tested on the Mac, not deployed); NOAA speed-zone metrics and the 2022 proposal added; request drafts written | DATA_GAPS.md, DATA_REQUESTS.md |
+| 1 Data gaps | G1 researched, G2 closed (DFO rasters), G7 monthly traffic, G13 DMA snapshots, and the Slow Zones in effect now on the dashboard (2026-12-27, deployed 3fabb16); NOAA speed-zone metrics and the 2022 proposal added; request drafts written | DATA_GAPS.md, DATA_REQUESTS.md |
 | 2 PostGIS | schema, loader (s30), COGs (s31), views (s32), PostGIS project copy (s33) | DATABASE.md |
 | 3 Dashboard | North Atlantic Right Whale Exposure Explorer: map (56 grid layers, 17 overlays + 2 source images: a Whale observations section and four overlay groups, symbols as legend, labels), month slider with Play and a time badge, OBIS sightings by month, charts, scenario, about; read-only role | DASHBOARD.md |
 | 4 SDM v1 | presence–background (target-group vs random), spatial-block CV, temporal test, Duke benchmark; maps and response curves on the dashboard | SDM.md |
