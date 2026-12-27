@@ -56,7 +56,7 @@ Risk values are only comparable with other areas and months on this dashboard, s
 | Mean P(lethal), ≥ 65 ft | area-weighted mean | 0–1 | |
 
 ### 3.4 Regulatory and management overlap (not monthly)
-- **Coverage** (% of the area's ocean area, and km²): critical habitat; each SMA, with its active dates; TSS and precautionary areas; wind leases; DMA/Slow Zones at the latest snapshot (dated).
+- **Coverage** (% of the area's ocean area, and km²): critical habitat; each SMA, with its active dates; TSS and precautionary areas; wind leases; DMA/Slow Zones in effect when the result is opened (since 2026-12-27, from NOAA's current list; DASHBOARD.md, "Slow Zones in effect now").
 - **The 2022 proposed zones** are reported separately, labeled "withdrawn Jan 2025".
 
 ### 3.5 Cumulative index
@@ -200,6 +200,7 @@ The checks found that the existing pipeline steps don't all count cells the same
 | A17 | API for the month slider: pooled class statistics (`pool=months`) cover exactly the 12 monthly layers (n and max), an unknown pool → 400, OBIS records in all 12 months | 1/1 (2026-12-07) |
 | A16 | API: "Show cells used" lists exactly the counted cells (same number of cells; Σ fraction × 25 km² = ocean km²) for Cape Cod Bay SMA, the Boston corridor (all whole cells), CH Unit 1, a wind lease and a drawn box; all modeled waters flagged; unknown id 404; malformed shape 400 | 1/1 (2026-12-06) |
 | A24 | API (workstream R): Cape Cod Bay SMA and a drawn pentagon: `layers_used` names every engine variable and the hillshade; every COG is on disk and answers a Range request (206), every STAC item exists; the ZIP's `cogs/` has exactly one file per COG, and each equals its window of the full COG cell for cell (read with GDAL; same CRS, transform, nodata, band names and data type; COG layout); `DATA_LINKS.txt` and `LICENSES.txt` list every layer; all modeled waters gets links only (66 KB); the report code renders the downloads and has the print CSS; `/api/layer_cog` gives the download and STAC item for a Duke SE layer, an AIS speed band and a risk month | pass (474 layer files, 201 COGs) |
+| A26 | Slow Zones in effect now: unexpired, the same in the map's list, all 98 areas, a drawn box and the ZIP; no snapshot rows | 27/27 API checks, 2026-12-27 |
 | A1–A15 | API: list, precomputed area, area at a point, drawn area, errors (400), name sanitising, zip contents (8 files, 12 monthly rows), drawn-shape zip, report page, drawn ready-made area vs stored, all modeled waters; every ready-made area opens (A13), no overlap share above 100% (A14), 7 malformed shapes → 400 (A15) | 15/15 (2026-12-06); drawn vs stored 0.07% |
 
 Browser checks (built-in browser, 2026-12-05): picker, pick-on-map (4 choices at one point), rectangle, polygon (double-click, Enter, first point, Backspace, Esc), Area results tab, Scenario tab using the selected area, report for a ready-made area and for a drawn area (8 charts, no page errors), zip download for a drawn area.

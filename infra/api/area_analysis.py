@@ -244,6 +244,34 @@ def overlap(q, gj, table, label_sql, where='TRUE', extra_sql="NULL"):
                  FROM {table} t, a WHERE ST_Intersects(t.geom, a.g) AND {where} GROUP BY 1, 2 ORDER BY 3 DESC""", (gj,))
 
 
+# ---- Slow Zones in effect now (slow_zones.py): the API puts them in every result in place of the rows from the pipeline's
+# dated snapshot, which has expired by the time anyone reads it
+SLOW_GROUP = 'DMA / Slow Zone'                # start of the group name of both kinds of rows
+
+
+def slow_zone_rows(q, gj, km2, zones):
+    """Overlap rows of an area with the zones in effect now; zones: [{'name', 'detail', 'geometry'}]. Zones with the same name
+    and detail count once where they overlap."""
+    if not zones or not km2: return []
+    rows = q(f"""WITH a AS (SELECT {AREA_SQL} AS g),
+                      z AS (SELECT e->>'name' AS name, e->>'detail' AS extra, ST_SetSRID(ST_GeomFromGeoJSON(e->>'geometry'), 4326) AS geom
+                            FROM jsonb_array_elements(%s::jsonb) e)
+                 SELECT name, extra, ST_Area(ST_CollectionExtract(ST_Union(ST_CollectionExtract(
+                            ST_Intersection(a.g, ST_CollectionExtract(ST_MakeValid(z.geom), 3)), 3)), 3)::geography) / 1e6 AS km2
+                 FROM z, a WHERE ST_Intersects(z.geom, a.g) GROUP BY 1, 2 ORDER BY 3 DESC, 1""", (gj, json.dumps(zones)))
+    return [{'group': SLOW_GROUP + ' (in effect now)', 'name': r['name'], 'km2': _r(float(r['km2']), 1),
+             'pct_of_area': _r(min(100.0, 100 * float(r['km2']) / km2), 1), 'detail': r['extra'], 'note': 'voluntary 10 kn'}
+            for r in rows if r['km2'] and float(r['km2']) > 0.01]
+
+
+def set_slow_zones(res, rows, status):
+    """Replace the snapshot rows of a result (in their place in the table, after the SMAs) and record where the list stands."""
+    O = [o for o in res.get('overlap') or [] if not o['group'].startswith(SLOW_GROUP)]
+    at = max([i + 1 for i, o in enumerate(O) if o['group'] in ('Critical habitat', 'U.S. Seasonal Management Area')], default=0)
+    res['overlap'] = O[:at] + rows + O[at:]
+    res['slow_zones'] = {**status, 'in_area': len(rows)}
+
+
 # ---------------------------------------------------------------- the rasters behind a result (workstream R)
 def _group(key, variable, title, units, band, files, use):
     """One downloads row: a layer (variable) with its periods' COGs; source and license by the COG (as its STAC item)."""
@@ -649,7 +677,8 @@ summary.txt              plain-language summary, limitations and sources
 LICENSES.txt             the license, required credit and terms of every source, and this bundle's own license
 obis_datasets.csv        every OBIS dataset behind the sighting records and the SDM, with its license and citation
 monthly_results.csv      one row per month (definitions below)
-overlap.csv              overlap with management and ocean-use areas (km2 and % of the area)
+overlap.csv              overlap with management and ocean-use areas (km2 and % of the area); Slow Zones are the ones on NOAA's list
+                         when this file was made (slow_zones in results.json: when the list was read, or that it was not available)
 sightings_by_year.csv    sighting records by year and source
 temperature_by_water_year.csv  GLORYS12 bottom and surface temperature (°C) per water year (Oct-Sep), area-weighted; bottom_deep_c =
                          cells deeper than 150 m only (empty if the area has none)

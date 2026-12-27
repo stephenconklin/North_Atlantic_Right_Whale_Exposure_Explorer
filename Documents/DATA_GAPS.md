@@ -16,7 +16,7 @@ These are places where the data we wanted was not available, could not be downlo
 | G10 | Manual or login-only downloads | Low (workflow) | Open |
 | G11 | Region boxes for the first temperature tables were never recorded | Low (now fixed) | **Fixed** |
 | G12 | Shelf feature names missing from the GEBCO gazetteer | Low | Open (hand-placed labels) |
-| G13 | U.S. Dynamic Management Areas and Slow Zones not mapped | Low–Medium | Partly done (dated snapshots, s01c) |
+| G13 | U.S. Dynamic Management Areas and Slow Zones not mapped | Low–Medium | Partly done (current zones on the map and in area results, 2026-12-27; no archive) |
 
 ---|---|---|
 | G1 | Pre-2007 Boston TSS has no GIS layer | High |
@@ -157,5 +157,6 @@ These are places where the data we wanted was not available, could not be downlo
 
 ### G13. U.S. Dynamic Management Areas and Slow Zones not mapped (low–medium)
 **Update 2026-12-05:** NOAA's DMA service (NEFSC_Dynamic_Management_Areas) holds only the currently active zones, with no archive. `s01c_noaa_services.py` saves a dated snapshot each run; a daily scheduled run would build the archive. NOAA's speed-zone vessel metrics (transits and distance by speed class per SMA and month, 2008–2026) were found and fetched; they cover the mandatory zones, not the voluntary ones.
+**Update 2026-12-27:** the dashboard shows the zones in effect now, read from the same service (DASHBOARD.md). Past zones are still not kept, by decision.
 - **Problem:** these are voluntary and short-lived, so they were not attempted. Only mandatory SMAs are in the coverage analysis.
 - **To close:** NOAA publishes current and historical Slow Zones (RSS and map service). An archive for 2025 would show how much risk outside SMAs fell under voluntary zones.

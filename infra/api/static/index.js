@@ -95,7 +95,7 @@ const OVERLAYS = [
   ['wind', 'BOEM wind lease areas', 'wind_leases_boem', 'line', {'line-color':'#2e7d32','line-width':1.3}, true],
   ['ship', 'Shipping lanes, TSS, precautionary areas (NOAA ENC)', 'shipping_regs_enc', 'line', {'line-color':'#6d4c41','line-width':1}, true, false,
     ['!=', ['get', 'themelayer'], 'Speed Restrictions/Right Whales']],
-  ['dma', 'DMA / Slow Zones (NOAA snapshot)', 'speed_zones_us_dma_snapshot', 'line', {'line-color':'#d81b60','line-width':1.6}, true],
+  ['dma', 'DMA / Slow Zones in effect now', 'speed_zones_us_dma_snapshot', 'line', {'line-color':'#d81b60','line-width':1.6}, true],
   ['prop', '2022 proposed speed zones (withdrawn Jan 2025)', 'speed_zones_us_proposed_2022', 'line', {'line-color':'#0288d1','line-width':1.3,'line-dasharray':[2,2]}, false],
   ['eez', 'U.S. EEZ / maritime boundary', 'ref_us_eez_maritime_boundaries', 'line', {'line-color':'#455a64','line-width':1,'line-dasharray':[1,2]}, false],
   ['contours', 'Depth contours (50–4,000 m; 200 m bold)', 'ref_depth_contours', 'line',
@@ -130,9 +130,12 @@ const OV_DESC = {
   footprint: 'Outline of the cells the Duke density model predicts in all of June–August (2003–2009 and 2010–2019 eras); outside it the model has no summer prediction.',
   dfo: 'DFO 2025 science advice (CSAS Res. Doc. 2025/059, Fig. 33), traced from the report figure for this project; not an official boundary (about ±2 km).',
   dfo2: 'The traced DFO 2025 areas clipped to the 40–350 m depth band the report describes; not an official boundary.',
+  dma: 'Voluntary 10-knot zones NOAA declares for about two weeks where right whales are seen or heard. From NOAA’s current list, checked every few hours; not from the dated project data.',
   seafeat: 'Named seafloor features (ridges, banks, basins, canyons) from GEBCO.',
 };
 
+const NO_ZONES = { type: 'FeatureCollection', features: [] };
+let SLOW = { ok: null, n: 0, day: '', stale: false };        // state of NOAA's Slow Zone list; ok null = not asked yet
 const HASH0 = location.hash;   // the map position in the link, read before the map writes its own (area.js keeps it when an area is also given)
 const map = new maplibregl.Map({
   container: 'map', center: [-66, 42.5], zoom: 4.6, hash: true, preserveDrawingBuffer: true,   // the map prints (print stylesheet)
@@ -179,8 +182,9 @@ map.on('load', async () => {
   const OV0 = (new URLSearchParams(location.search).get('ov') || '').split(',');   // deep link: ?ov=inat,obs
   for (let [id, label, src, type, paint, vis, unoff, filter] of OVERLAYS) {
     vis = vis || OV0.includes(id);
-    map.addSource(id, { type: 'vector', tiles: tiles(src), maxzoom: 12, attribution: ATTR('tile', src) });
-    map.addLayer({ id, type, source: id, 'source-layer': src, paint, layout: { visibility: vis ? 'visible' : 'none' }, ...(filter ? { filter } : {}) });
+    if (id === 'dma') map.addSource(id, { type: 'geojson', data: NO_ZONES, attribution: ATTR('tile', src).replace('(DMA snapshot)', '(current Slow Zones)') });   // NOAA's current list (loadSlowZones)
+    else map.addSource(id, { type: 'vector', tiles: tiles(src), maxzoom: 12, attribution: ATTR('tile', src) });
+    map.addLayer({ id, type, source: id, ...(id === 'dma' ? {} : { 'source-layer': src }), paint, layout: { visibility: vis ? 'visible' : 'none' }, ...(filter ? { filter } : {}) });
     const d = document.createElement('div'); d.className = 'chk';
     d.innerHTML = `<input type="checkbox" id="ov-${id}" ${vis ? 'checked' : ''}><label for="ov-${id}" style="margin:0;font-weight:400">${swatch(id, type, paint)}${label}${unoff ? `<span class="tag">${unoff === true ? 'unofficial' : unoff}</span>` : ''}${OV_DESC[id] ? '<span class="info" aria-hidden="true">ⓘ</span>' : ''}</label>`;
     if (OV_DESC[id]) { d.querySelector('label').title = OV_DESC[id]; d.querySelector('input').setAttribute('aria-description', OV_DESC[id]); }
@@ -204,6 +208,7 @@ map.on('load', async () => {
     box.appendChild(d);
   }
   buildGroups(); markPreset(); updateLegendKeys();
+  loadSlowZones(); setInterval(loadSlowZones, 3600e3);          // a page left open follows NOAA's list too
   await AreaUI.init();
   if (new URLSearchParams(location.search).has('debug')) {     // ?debug=1: rendered label counts and map errors in <body data-debug>
     const errs = []; map.on('error', e => errs.push(String(e.error && e.error.message || e.error).slice(0, 160)));
@@ -230,7 +235,7 @@ map.on('load', async () => {
   // attribute popups for regulatory overlays
   const POPUP = {
     wind: p => `${p.project_name_1 ? p.project_name_1 + ' · ' : ''}${p.lease_number}: ${p.company} (${p.lease_type}, leased ${p.lease_date})`,
-    dma: p => `${p.name}: DMA / Slow Zone, voluntary 10 kn, expires ${p.expdate} (NOAA snapshot ${p.snapshot_date})`,
+    dma: p => `${p.name}: DMA / Slow Zone, voluntary 10 kn, in effect through ${p.through_text}${p.trigger ? ` (${p.trigger})` : ''}. NOAA list checked ${SLOW.day}.`,
     prop: p => `${p.ssz}: proposed seasonal speed zone ${p.st_mo}/${p.st_day}–${p.end_mo}/${p.end_day} (2022 proposal, withdrawn Jan 2025)`,
     ship: p => `${p.themelayer}${p.objnam ? ': ' + p.objnam : ''}`,
     sma: p => `${p.zone_name} SMA: ${p.rule || ''} ${p.start_mmdd || ''}–${p.end_mmdd || ''}`,
@@ -259,7 +264,7 @@ const BASE_LABELS = [];
 function lbl(id, src, layout, paint, opts = {}) {
   // label sources credit their own data; label_zones only repeats names of the overlays, which credit themselves
   if (!map.getSource('L-' + src)) map.addSource('L-' + src, { type: 'vector', tiles: tiles(src), maxzoom: 12, attribution: src === 'label_zones' ? '' : ATTR('tile', src) });
-  map.addLayer(Object.assign({ id, type: 'symbol', source: 'L-' + src, 'source-layer': src,
+  map.addLayer(Object.assign({ id, type: 'symbol', source: 'L-' + src, ...(src === 'dma' ? {} : { 'source-layer': src }),
     layout: Object.assign({ 'text-font': FONT_R, 'text-size': 11, 'text-max-width': 9, 'text-padding': 3 }, layout),
     paint: Object.assign({ 'text-color': '#444', 'text-halo-color': 'rgba(255,255,255,0.85)', 'text-halo-width': 1.2 }, paint) }, opts));
   return id;
@@ -288,13 +293,33 @@ function addLabels(overlays, ov0) {
   // polygon labels follow their overlay's checkbox
   for (const [id, , , , paint, vis] of overlays) {
     const col = paint['line-color']; if (!col) continue;
-    lbl('lbl-' + id, 'label_zones', { 'text-field': ['get', 'label'], 'text-font': FONT_B, 'text-size': 10.5, 'text-max-width': 10,
-        visibility: (vis || ov0.includes(id)) ? 'visible' : 'none' }, { 'text-color': col }, { filter: ['==', ['get', 'overlay'], id], minzoom: 7 });   // zone names from zoom 7: at range scale they crowded the data
+    if (id === 'dma') map.addSource('L-dma', { type: 'geojson', data: NO_ZONES });
+    lbl('lbl-' + id, id === 'dma' ? 'dma' : 'label_zones', { 'text-field': ['get', 'label'], 'text-font': FONT_B, 'text-size': 10.5, 'text-max-width': 10,
+        visibility: (vis || ov0.includes(id)) ? 'visible' : 'none' }, { 'text-color': col }, { ...(id === 'dma' ? {} : { filter: ['==', ['get', 'overlay'], id] }), minzoom: 7 });   // zone names from zoom 7: at range scale they crowded the data
   }
   const d = document.createElement('div'); d.className = 'chk';
   d.innerHTML = '<input type="checkbox" id="ov-labels" checked><label for="ov-labels" style="margin:0;font-weight:400"><span class="sw txt" aria-hidden="true">Aa</span>Place names, states/provinces, seafloor names</label>';
   d.querySelector('input').onchange = e => BASE_LABELS.concat(['stl', 'cbl']).forEach(l => map.setLayoutProperty(l, 'visibility', e.target.checked ? 'visible' : 'none'));
   document.getElementById('overlays').prepend(d);
+}
+
+// ---------------- Slow Zones in effect now: NOAA's list through /api/slow_zones ----------------
+// zones last about two weeks, so the copy in the project's data is never drawn; without a list the panel and the key say so
+function loadSlowZones() {
+  return api('/api/slow_zones').then(d => {
+    const n = d.features.length, pts = d.features.map(f => {
+      const xy = f.geometry.coordinates.flat(f.geometry.type === 'Polygon' ? 1 : 2), mid = i => { const v = xy.map(p => p[i]); return (Math.min(...v) + Math.max(...v)) / 2; };
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [mid(0), mid(1)] }, properties: { label: `${f.properties.name} Slow Zone (through ${f.properties.through_text.replace(/, \d+$/, '')})` } };
+    });
+    map.getSource('dma').setData({ type: 'FeatureCollection', features: d.features }); map.getSource('L-dma').setData({ type: 'FeatureCollection', features: pts });
+    SLOW = { ok: d.available, n, day: d.checked ? new Date(d.checked).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '', stale: d.stale };
+  }).catch(() => { if (!SLOW.ok) SLOW = { ok: false, n: 0, day: '', stale: true }; })      // a zone list already drawn stays, with its date
+    .then(() => {
+      let s = document.getElementById('dma-status');
+      if (!s) { s = document.createElement('span'); s.id = 'dma-status'; s.className = 'tag'; document.querySelector('label[for="ov-dma"]').appendChild(s); }
+      s.textContent = !SLOW.ok ? 'list not available' : `${SLOW.n || 'none'} · ${SLOW.stale ? 'last ' : ''}checked ${SLOW.day.replace(/, \d+$/, '')}`;
+      updateLegendKeys();
+    });
 }
 
 // ---------------- overlay presets ----------------
@@ -342,6 +367,7 @@ function updateLegendKeys() {
         li.appendChild(strip); }
     } else {
       li.innerHTML = swatch(id, type, paint); t.textContent = KEY_NAME[id] || id;
+      if (id === 'dma' && SLOW.ok !== null) t.textContent += !SLOW.ok ? ': list not available' : SLOW.n ? '' : ': none in effect';
       if (id === 'inat' && T.only) t.textContent += `, ${FULL_MONTH[T.m - 1]}${T.trail ? ' (+ 2 months before)' : ''}`;
       li.appendChild(t);
     }

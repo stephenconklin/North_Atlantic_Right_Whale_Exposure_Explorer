@@ -11,6 +11,7 @@ Endpoints (all GET, JSON):
   /api/ch_units                     expected whales and traffic per critical-habitat unit and month
   /api/runs                         load history (catalog.runs: id, times, vintage, status)
   /api/area_cells?id (GET) or {geometry} (POST)  the cells an area analysis counts, with the fraction inside ('Show cells used')
+  /api/slow_zones                   Right Whale Slow Zones in effect now (NOAA's list, asked at most every 6 hours; slow_zones.py)
   /api/sources                      every data source: license, required credit, terms URL, what it feeds (sources.csv, credits.py)
   /api/sources/obis_datasets.csv    every OBIS dataset behind the sightings and the SDM, with its license and citation
   /api/layer_cog?variable&period    a grid layer's COG (path = public download path), band and STAC item
@@ -26,11 +27,12 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 from fastapi import FastAPI, HTTPException, Query, Body, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 import io, zipfile, re, hashlib
 import area_analysis as AA
 import credits as CR
 import cogs as CO              # grid layer -> COG and STAC item (shared with the engine and s36)
+import slow_zones as SZ         # NOAA's current Slow Zones, cached
 import clip as CL              # COGs clipped to an area for the data ZIP (rasterio; workstream R)
 from fastapi.staticfiles import StaticFiles
 
@@ -48,9 +50,13 @@ POOL = ConnectionPool(DSN, kwargs={'row_factory': dict_row, 'options': '-c defau
                       configure=_configure, min_size=1, max_size=8, timeout=15, open=False)
 
 
+SLOW = SZ.Feed()                             # one per worker; the workers share its file
+
+
 @asynccontextmanager
 async def lifespan(_app):
     POOL.open(wait=False)
+    threading.Thread(target=SLOW.current, daemon=True).start()       # the first visitor should not wait for NOAA
     yield
     POOL.close()
 
@@ -307,6 +313,28 @@ def _rank(qf, res):
             'basis': 'annual relative risk per 1,000 km² of ocean, compared with the ready-made areas (1 = highest)'}
 
 
+# ---- Slow Zones in effect now (slow_zones.py) on the map and in every area result
+@app.get('/api/slow_zones')
+def slow_zones():
+    """GeoJSON zones in effect now, with available (false = no list from NOAA), checked (when NOAA was asked) and stale."""
+    return JSONResponse(SZ.geojson(SLOW.current()), headers={'Cache-Control': 'public, max-age=300'})
+
+
+def _slow_status(cur):
+    return {'available': cur['available'], 'checked': cur['checked'], 'stale': cur['stale'], 'in_effect': len(cur['zones'])}
+
+
+def _slow_input(cur):
+    return [{'name': z['name'], 'detail': f"in effect through {SZ.day_text(SZ.last_day(z))}", 'geometry': SZ.geometry(z)} for z in cur['zones']]
+
+
+@functools.lru_cache(maxsize=256)
+def _slow_stored(area_id, zones, _stamp):
+    """Overlap rows of a ready-made area as a JSON string; depends only on the zones and the data load."""
+    r = q('SELECT ST_AsGeoJSON(geom) AS g, area_km2 FROM web.analysis_areas WHERE area_id = %s', area_id)[0]
+    with area_q() as qf: return json.dumps(AA.slow_zone_rows(qf, r['g'], float(r['area_km2']), json.loads(zones)))
+
+
 @app.get('/api/areas')
 def areas():
     """Ready-made areas for the picker, grouped, with bounding boxes."""
@@ -331,6 +359,11 @@ def _stored(area_id):
     res['caveats'], res['sources'], res['licenses'] = AA.CAVEATS, AA.SOURCES, AA.LICENSES   # current wording, not the copy stored when s35 ran
     # the rasters behind the result: always the current list (results stored before workstream R have none)
     res['layers_used'] = json.loads(_layers_used(res['area']['vintage'], bool(res['area'].get('on_grid'))))
+    cur = SLOW.current()                                 # the zones in effect now, not those of the pipeline's snapshot
+    try:
+        AA.set_slow_zones(res, json.loads(_slow_stored(area_id, json.dumps(_slow_input(cur)), _load_stamp())), _slow_status(cur))
+    except (psycopg.errors.QueryCanceled, Deadline):
+        raise HTTPException(408, 'the overlap with the current Slow Zones took too long; try again')
     return res, r[0]['geom']
 
 
@@ -429,10 +462,12 @@ def _compute(body, request):
     if len(gj) > 200_000: _bad('the shape is too large to send (over 200 kB)')
     name = re.sub(r'[^\w .,()\-/]', '', str(body.get('name') or 'Drawn area'))[:80] or 'Drawn area'
     rate_check(request)
+    cur = SLOW.current()                                 # before taking a slot: it can wait for NOAA after a restart
     if not SLOTS.acquire(blocking=False): raise HTTPException(503, 'the server is busy with other analyses; try again in a minute')
     try:
         with area_q() as qf:
             res = AA.summarize(qf, gj, name=name, area_id=None, kind='drawn')
+            AA.set_slow_zones(res, AA.slow_zone_rows(qf, gj, res['area']['area_km2'], _slow_input(cur)), _slow_status(cur))
             res['rank'] = _rank(qf, res)
     except AA.AreaError as e:
         raise HTTPException(400, str(e))

@@ -185,6 +185,9 @@ if (window.Chart) {
     if (res.overlap.length) table(so, ['Layer', 'Name', 'km²', '% of area', 'Detail'],
       res.overlap.map(o => [esc(o.group), esc(o.name) + (o.note ? `<br><span class="ar-note">${esc(o.note)}</span>` : ''), sig(o.km2), pct(o.pct_of_area), esc(o.detail || '')]));
     else so.appendChild(el('p', 'No overlap with the mapped management or ocean-use layers.', 'ar-note'));
+    const sz = res.slow_zones;                       // NOAA's current Slow Zones: say when the list was read, or that it was not
+    if (sz) so.appendChild(el('p', !sz.available ? 'Slow Zones: NOAA’s current list is not available right now, so zones in effect are not shown (this does not mean there are none).'
+      : `Slow Zones: ${sz.in_area ? 'as listed above' : 'none in effect in this area'}, from NOAA’s list ${sz.stale ? 'last read' : 'checked'} ${new Date(sz.checked).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}. Zones change every few days.`, 'ar-note'));
     if (res.wind_leases && res.wind_leases.length)
       so.appendChild(el('p', 'Wind leases touched: ' + res.wind_leases.map(x => esc((x.project ? x.project + ' ' : '') + x.lease_number + ' (' + x.company + ')')).join('; '), 'ar-note'));
 

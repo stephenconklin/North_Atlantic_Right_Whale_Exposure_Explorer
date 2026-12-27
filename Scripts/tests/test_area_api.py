@@ -672,4 +672,37 @@ with section('A22'):
           '; '.join(bad[:5]) or f'{G.num_rows:,} cells x {len(LAY)} layers, {len(A)} areas, {len(S):,} sightings; Cape Cod Bay {len(loc)} cells over HTTP with '
           f'{got / 1e6:.1f} of {gsize / 1e6:.1f} MB fetched (2 columns)')
 
+with section('A26'):
+    # A26 Slow Zones in effect now (slow_zones.py): /api/slow_zones answers with unexpired zones and the time NOAA was asked;
+    # every ready-made area lists current zones and never the pipeline's snapshot; a stored and a drawn result, the ZIP and the
+    # map's list agree; the page draws the API's list, not the snapshot layer. Works too when NOAA is down (available false)
+    import datetime, zoneinfo
+    bad = []; st, h, b = get('/api/slow_zones', raw=True); Z = _json(b); F = Z['features']
+    if st != 200 or 'max-age=300' not in h.get('Cache-Control', ''): bad.append(f"status {st}, {h.get('Cache-Control')}")
+    today = datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).date().isoformat()
+    if any(f['properties']['through'] < today for f in F): bad.append('an expired zone is listed')
+    if Z['available'] and not Z['checked'] or not Z['available'] and F: bad.append('available/checked/zones disagree')
+    names = {(f['properties']['name'], 'in effect through ' + f['properties']['through_text']) for f in F}
+    slow = lambda r: [o for o in r['overlap'] if 'Slow Zone' in o['group'] or 'DMA' in o['group']]
+    n_in = 0
+    for a in A:
+        r = get('/api/area?id=' + urllib.parse.quote(a['area_id'])); s = slow(r); n_in += bool(s)
+        if any('snapshot' in json.dumps(o) or (o['name'], o['detail']) not in names for o in s): bad.append(f"{a['area_id']}: a zone that is not on the list")
+        if r['slow_zones'] != {'available': Z['available'], 'checked': r['slow_zones']['checked'], 'stale': Z['stale'], 'in_effect': len(F), 'in_area': len(s)}: bad.append(f"{a['area_id']}: {r['slow_zones']}")
+    if F:                                      # a box around one zone: that zone fills its share of it
+        f = F[0]; xy = [p for ring in (f['geometry']['coordinates'] if f['geometry']['type'] == 'Polygon' else f['geometry']['coordinates'][0]) for p in ring]
+        x0, x1, y0, y1 = min(p[0] for p in xy), max(p[0] for p in xy), min(p[1] for p in xy), max(p[1] for p in xy)
+        s_, r, _ = post('/api/area', {'geometry': box(x0, y0, x1, y1), 'name': 'Zone box'})
+        for _ in range(4):
+            if s_ not in (429, 503): break
+            time.sleep(16); s_, r, _ = post('/api/area', {'geometry': box(x0, y0, x1, y1), 'name': 'Zone box'})
+        me = [o for o in slow(r) if (o['name'], o['detail']) == (f['properties']['name'], 'in effect through ' + f['properties']['through_text'])] if s_ == 200 else []
+        if len(me) != 1 or (len(xy) == 5 and me[0]['pct_of_area'] < 99.5): bad.append(f'drawn box around a zone: {s_} {me}')
+    zz = zipfile.ZipFile(io.BytesIO(get('/api/area/bundle?id=sma:cape-cod-bay', raw=True)[2])); ov = list(csv.reader(io.StringIO(zz.read('overlap.csv').decode('utf-8-sig'))))
+    if [r[1] for r in ov if 'Slow Zone' in r[0]] != [o['name'] for o in slow(get('/api/area?id=sma:cape-cod-bay'))]: bad.append('ZIP and page differ')
+    js = get('/static/index.js', raw=True)[2].decode()
+    if '/api/slow_zones' not in js or "id === 'dma') map.addSource(id, { type: 'geojson'" not in js: bad.append('the page does not draw the API list')
+    check('A26', "Slow Zones in effect now: unexpired, on the map's list, in all ready-made areas, a drawn box and the ZIP; no snapshot rows", not bad,
+          '; '.join(bad[:5]) or f"available {Z['available']}, checked {Z['checked']}, {len(F)} zones, in {n_in} of {len(A)} areas")
+
 nf = sum(r[3] == 'FAIL' for r in RES); print(f'{len(RES)} checks, {nf} failed'); sys.exit(1 if nf else 0)
