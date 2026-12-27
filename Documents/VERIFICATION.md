@@ -39,7 +39,7 @@ Statuses:
 | s04 | Boston TSS | | 2 | 2 | 1 | See below |
 | s05 | fishing, stressors, cumulative index | 21 | | | | Exact. Live service spot check: 30 cells (10 per gear), 0 differ |
 | s06 | bathymetry, covariates, contours | 9 | | 4 | | See below. All analysis inputs (5 km covariates, 500 m grids, contours) are exact |
-| s07a | DFO AIS sample points | – | | | | 5,265 points, as in the first pass |
+| s07a | DFO AIS sample points | – | | | | 5,265 points, as in the first pass; since 2026-12-27 written to `Data/_verify/raw/` and compared with the raw file byte for byte |
 | s07 | critical habitat tables and layer | 2 | | 1 | | See below |
 | s08 | reference layers | 7 | | | | Exact |
 | s09 | DFO 2025 habitat (digitized) | 1 | | | | Color masks: 0 pixels differ |
