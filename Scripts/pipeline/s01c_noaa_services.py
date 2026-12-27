@@ -10,7 +10,7 @@ Raw files go to Data/raw/noaa_services/ (snapshots are never overwritten; the ot
 Verification mode (RW_VERIFY=1) downloads nothing into Data/raw: it reads the files already there (latest DMA snapshot) and
 fails if one is missing. One exception: a metrics season NOAA added after the last real run (later than every season in the
 processed table) is not a fault; it is recorded as INFO "new data available" and left out. To get it: rw.sh --steps s01c."""
-PIPE = globals().get('PIPE') or __import__('os').environ.get('RW_PIPE', '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/pipeline')   # run_all passes PIPE (PIPE-14)
+PIPE = globals().get('PIPE') or __import__('os').environ.get('RW_PIPE', '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Scripts/pipeline')   # run_all passes PIPE (PIPE-14)
 exec(open(PIPE + '/rw_common.py').read())
 import datetime
 FORCE = globals().get('FORCE', False); FETCH_SPEED_CLASS = globals().get('FETCH_SPEED_CLASS', False)

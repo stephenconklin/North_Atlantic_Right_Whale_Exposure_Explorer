@@ -6,7 +6,7 @@ A live dashboard served from the PostGIS database and the COGs, as one Docker Co
 
 ## Start / stop / share
 ```
-cd ~/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/infra
+cd ~/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/infra
 docker compose --profile dashboard up -d --build     # db + Martin + TiTiler + API + Caddy
 open http://localhost:8080                           # the dashboard
 docker compose --profile dashboard stop              # stop (data stays in the db volume)

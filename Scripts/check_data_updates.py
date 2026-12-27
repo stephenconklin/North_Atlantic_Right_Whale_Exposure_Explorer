@@ -2,7 +2,7 @@
 Writes Documents/data_update_check_<date>.csv and prints a table. It only checks; downloads are done by the per-source scripts.
 Sources that publish only as reports (population estimate, Canadian interim orders, DFO science advice) are listed as manual checks."""
 import csv, datetime, json, os, re, subprocess
-PROJ = '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale'
+PROJ = '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer'
 TODAY = datetime.date.today().isoformat()
 CM = os.path.expanduser('~/venvs/cmems/bin/copernicusmarine')
 

@@ -72,7 +72,7 @@ def style_override(mapitem, style_name, layer_name=LAYER):
 if __name__ == "__main__" or True:
     import csv
     counts = {}
-    for row in csv.DictReader(open("/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Data/raw/obis/obis_eubalaena_glacialis_2026-12-04.csv")):
+    for row in csv.DictReader(open("/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Data/raw/obis/obis_eubalaena_glacialis_2026-12-04.csv")):
         try:
             if int(float(row["date_year"] or 0)) < 2010:
                 continue

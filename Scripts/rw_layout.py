@@ -1,7 +1,7 @@
 """Shared print-layout helpers for the Right Whale project (run inside QGIS).
 
 Usage in the QGIS Python console:
-    exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/rw_layout.py').read())
+    exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Scripts/rw_layout.py').read())
 """
 import os
 from qgis.core import (
@@ -13,7 +13,7 @@ from qgis.core import (
 )
 from qgis.PyQt.QtGui import QColor, QFont
 
-PROJ = "/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale"
+PROJ = "/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer"
 OUT = PROJ + "/Exports/figures"
 PAGE_W, PAGE_H = 279.4, 215.9          # US Letter, landscape (mm)
 FONT = "Helvetica"

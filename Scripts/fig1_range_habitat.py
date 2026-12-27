@@ -1,4 +1,4 @@
-exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/rw_layout.py').read())
+exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Scripts/rw_layout.py').read())
 LAEA = QgsCoordinateReferenceSystem("USER:100001")
 lay = new_layout(
     "Fig1_range_habitat",

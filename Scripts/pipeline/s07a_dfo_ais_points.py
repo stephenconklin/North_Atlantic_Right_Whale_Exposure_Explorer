@@ -5,7 +5,7 @@ Writes Data/raw/dfo_ais/dfo_ais_2025_points.csv; the sampler (s07b_dfo_ais_sampl
 monthly values and writes Data/raw/dfo_ais/dfo_ais_2025_identify_samples.csv, which s07 reads.
 Verification mode (RW_VERIFY=1) never writes Data/raw: the points go to Data/_verify/raw/ and must equal the raw file byte for
 byte (recorded in Data/_verify/verification_results.csv)."""
-PIPE = globals().get('PIPE') or __import__('os').environ.get('RW_PIPE', '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/pipeline')   # run_all passes PIPE (PIPE-14)
+PIPE = globals().get('PIPE') or __import__('os').environ.get('RW_PIPE', '/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Scripts/pipeline')   # run_all passes PIPE (PIPE-14)
 exec(open(PIPE + '/rw_common.py').read())
 import pyproj
 UNITS = ['Unit 1 Northeastern U.S. Foraging Area', 'Unit 2 Southeastern U.S. Calving Area', 'Grand Manan Basin (Bassin)', 'Roseway Basin (Bassin)']

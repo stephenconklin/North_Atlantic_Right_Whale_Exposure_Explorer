@@ -1,4 +1,4 @@
-exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/RightWhale/Scripts/rw_layout.py').read())
+exec(open('/Users/stephenconklin/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer/Scripts/rw_layout.py').read())
 import csv
 CET = P.crs()
 tss = {(r["era"], r["month"]): r for r in csv.DictReader(open(PROJ + "/Data/processed/boston_tss_exposure_comparison.csv"))}

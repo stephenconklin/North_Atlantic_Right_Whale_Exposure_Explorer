@@ -44,7 +44,7 @@ Use **high** effort for the implementation sessions. This work touches security 
 ## Facts the plan relies on (checked 2026-12-08)
 
 ### Repository and runtime
-- **Repository:** `~/Documents/ConklinGeospatial/Projects/GITHub/RightWhale`, public GitHub `stephenconklin/North_Atlantic_Right_Whale_Exposure_Explorer` (renamed 2026-12-27), branch `main`.
+- **Repository:** `~/Documents/ConklinGeospatial/Projects/GITHub/North_Atlantic_Right_Whale_Exposure_Explorer`, public GitHub `stephenconklin/North_Atlantic_Right_Whale_Exposure_Explorer` (renamed 2026-12-27), branch `main`.
   - Commits are GPG-signed.
   - `Data/` is git-ignored.
   - `CLAUDE.md` (added 2026-12-08) has the commands and rules.
