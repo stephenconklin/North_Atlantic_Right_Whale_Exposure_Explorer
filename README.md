@@ -8,6 +8,10 @@
 
 [**Open the live map**](https://rightwhale.conklingeospatial.com) · [Sample area report](https://rightwhale.conklingeospatial.com/report?area=sma:cape-cod-bay) · [Get the data](#use-the-data) · [Methods](Documents/METHODS.md)
 
+<img src="Documents/images/right_whale_mother_calf_noaa.jpg" alt="Drone photo of a North Atlantic right whale and her calf side by side at the surface of clear green water">
+
+<sub>Black Heart (#3540) and her calf off Florida, January 29, 2025. Photo: NOAA Fisheries/Heather Foley, NOAA Permit 27066 (<a href="https://www.fisheries.noaa.gov/gallery/large-whale-research-photos">source</a>), cropped.</sub>
+
 ![PostGIS](https://img.shields.io/badge/PostGIS-336791?logo=postgresql&logoColor=white)
 ![QGIS](https://img.shields.io/badge/QGIS-589632?logo=qgis&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -135,6 +139,7 @@ Built on public data from the Duke University Marine Geospatial Ecology Lab, NOA
 - **Derived data:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Please credit "North Atlantic Right Whale Exposure Explorer, Conklin Geospatial".
 - **Habitat suitability (SDM) layers:** [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 - **Sightings and source data:** each keeps its own license.
+- **Whale photo:** NOAA Fisheries/Heather Foley. NOAA images are not subject to copyright in the United States.
 
 ---
 
