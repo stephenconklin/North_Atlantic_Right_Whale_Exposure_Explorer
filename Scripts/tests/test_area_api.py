@@ -73,6 +73,8 @@ with section('A10'):
     s, h, b = get('/report?area=port:boston', raw=True); leg = b.split(b'<div class="maplegend">')[-1].split(b'</div>')[0]
     check('A10', '/report page served; its map legend is SVG, not CSS backgrounds (which a PDF leaves out)', s == 200 and b'area_render.js' in b
           and leg.count(b'<svg') == 4 and b'background' not in leg and b'<span style="background' not in get('/static/report.js', raw=True)[2], f'{s}, {len(b)} bytes, {leg.count(b"<svg")} symbols')
+    cc = {f: get('/static/' + f, raw=True)[1].get('Cache-Control') for f in ('app.css', 'index.js', 'report.js', 'tilesrc.js')}
+    check('A10b', 'page styles and scripts revalidate (no-cache), so a deploy is picked up on reload', set(cc.values()) == {'no-cache'}, str(cc))
 with section('A11'):
     same = get('/api/area?id=sma:cape-cod-bay'); st, fresh, _ = post('/api/area', {'geometry': same['geometry']})
     d = max(abs((a['expected'] or 0) - (b['expected'] or 0)) / max(b['expected'] or 1e-9, 1e-9) for a, b in zip(same['whales']['monthly'], fresh['whales']['monthly']) if (b['expected'] or 0) > 1)

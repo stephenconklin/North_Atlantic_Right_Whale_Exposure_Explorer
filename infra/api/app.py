@@ -61,9 +61,9 @@ app = FastAPI(title='North Atlantic Right Whale Exposure Explorer API', lifespan
 
 @app.middleware('http')
 async def no_cache_code(request, call_next):
-    """Scripts and pages always revalidate, so a rebuilt dashboard is picked up on reload (fonts and tiles may cache)."""
+    """Scripts, styles and pages always revalidate, so a rebuilt dashboard is picked up on reload (fonts and tiles may cache)."""
     resp = await call_next(request)
-    if request.url.path.endswith(('.js', '.html')): resp.headers['Cache-Control'] = 'no-cache'
+    if request.url.path.endswith(('.js', '.css', '.html')): resp.headers['Cache-Control'] = 'no-cache'
     return resp
 HERE = os.path.dirname(os.path.abspath(__file__))
 
