@@ -93,6 +93,7 @@ The first-pass steps were originally run interactively. They are now scripts, an
 | Script | What it does |
 |---|---|
 | run_area_checks.sh | Area-analysis engine tests → s35 → API rebuild → API tests (zsh); exits non-zero if any part fails |
+| test_client_ip.sh | Which client address the Caddyfile gives the API, through Cloudflare and directly (C1–C4; throwaway containers, about 3 s; zsh) |
 | test_area_analysis.py / test_area_api.py | Engine checks T1–T14 (with T4b and T10b; 35 checks + 3 notes, run as the read-only role) against the pipeline and independent GDAL/SQL references; API checks A1–A15. Each result is written as it happens; a test that raises is a FAIL and the rest still run. Results in Data/_verify/area_analysis_tests.csv |
 | py.sh | Runs a script with QGIS's Python (`py.sh script.py`) |
 | gear_chain.sh | Rebuild after new gear data: s05/s05a/s05c, s30, s31, Martin restart, area checks |
