@@ -11,7 +11,7 @@ Three requests close the most important gaps in DATA_GAPS.md (G3, G4, G5/G6). Ea
 
 > **Title:** Effort-corrected habitat model for North Atlantic right whales in the Gulf of Maine, southern New England and the Gulf of St. Lawrence (educational / portfolio project)
 >
-> **Requester:** Stephen Conklin, [GIS Certificate student, Fort Lewis College; Research Collaborator, UMCES GCE-SCIPE (NASA BioSCape)], Durango, CO.
+> **Requester:** Stephen Conklin, [GIS Certificate student, Fort Lewis College; Research Collaborator, UMCES CGC-SCIPE (NASA BioSCape)], Durango, CO.
 >
 > **Purpose:** I am learning species distribution modeling as part of a vessel-strike risk analysis built with open data (Duke MGEL density model v12.2, MarineCadastre AIS, NOAA and DFO management layers). Presence-only records (OBIS) are strongly effort-biased. I would like to fit a presence–absence or count model with survey effort, and to compare it with the Duke model in U.S. waters.
 >
